@@ -8,7 +8,7 @@
 
  #jobs 
 
-  job:
+  jobs:
     portfolio-pipeline:
       runs-on: ubuntu-latest
 
