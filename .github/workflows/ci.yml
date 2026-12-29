@@ -10,12 +10,48 @@
 
  jobs:
 
-  portfolio-pipeline:
+  deploy-portfolio:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout the code
         uses: actions/checkout@v7
+
+       # Step 2: Install SSH key
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.EC2_SSH_KEY }}
+
+      # Step 3: Install rsync
+      - name: Install rsync
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rsync
+
+      # Step 4: Add EC2 to known hosts
+      - name: Add EC2 Host
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -H ${{ secrets.EC2_HOST }} >> ~/.ssh/known_hosts
+
+      # Step 5: Copy portfolio files to EC2
+      - name: Copy Files to EC2
+        run: |
+          rsync -avz --delete \
+          --exclude='.git/' \
+          ./ ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}:/home/${{ secrets.EC2_USER }}/my-portfolio/
+
+      # Step 6: Deploy files to Apache directory
+      - name: Deploy to Apache Server
+        run: |
+          ssh ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} \
+          "sudo rsync -av --delete /home/${{ secrets.EC2_USER }}/my-portfolio/ /var/www/html/ && sudo systemctl reload apache2"
+
+      # Step 7: Deployment successful
+      - name: Deployment Completed
+        run: |
+          echo "Portfolio successfully deployed to AWS EC2!"
 
     
         
