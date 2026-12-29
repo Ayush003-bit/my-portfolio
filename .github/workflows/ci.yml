@@ -8,12 +8,12 @@
 
  #jobs 
 
-  jobs:
+ jobs:
 
-    portfolio-pipeline:
-      runs-on: ubuntu-latest
+  portfolio-pipeline:
+    runs-on: ubuntu-latest
 
-      steps:
-        - name: Checkout the code
-          uses: actions/checkout@v7
-          run: echo "code cloning successfully"
+    steps:
+      - name: Checkout the code
+        uses: actions/checkout@v7
+        run: echo "code cloning successfully"
